@@ -77,24 +77,24 @@ pipeline {
             }
         }
     }
-
-    post {
-        always {
-            echo 'Pipeline terminé !'
-        }
-        success {
-            emailext(
-                to: "${RECIPIENTS}",
-                subject: "✅ Pipeline réussi : ${currentBuild.fullDisplayName}",
-                body: "La pipeline Jenkins pour le projet ${env.JOB_NAME} a réussi.\nConsultez les logs ici : ${env.BUILD_URL}"
-            )
-        }
-        failure {
-            emailext(
-                to: "${RECIPIENTS}",
-                subject: "❌ Pipeline échouée : ${currentBuild.fullDisplayName}",
-                body: "Attention : la pipeline Jenkins pour le projet ${env.JOB_NAME} a échoué.\nConsultez les logs ici : ${env.BUILD_URL}"
-            )
-        }
+post {
+    always {
+        echo 'Pipeline terminé !'
     }
+    success {
+        emailext(
+            to: "mnakhli560@gmail.com",
+            subject: "✅ Pipeline réussi : ${currentBuild.fullDisplayName}",
+            body: "La pipeline Jenkins pour le projet ${env.JOB_NAME} a réussi.\nConsultez les logs ici : ${env.BUILD_URL}"
+        )
+    }
+    failure {
+        emailext(
+            to: "mnakhli560@gmail.com",
+            subject: "❌ Pipeline échouée : ${currentBuild.fullDisplayName}",
+            body: "Attention : la pipeline Jenkins pour le projet ${env.JOB_NAME} a échoué.\nConsultez les logs ici : ${env.BUILD_URL}"
+        )
+    }
+}
+
 }
