@@ -8,8 +8,6 @@ pipeline {
 
     environment {
         SONAR_TOKEN = credentials('sonar-token') // Token SonarQube
-        // Configure ton email ici
-        RECIPIENTS = 'ton.email@example.com'
     }
 
     stages {
@@ -69,7 +67,7 @@ pipeline {
 
         stage('Deploy') {
             steps {
-                echo '🚀 Déploiement de l’application Spring Boot...'
+                echo 'Déploiement de l’application Spring Boot...'
                 sh '''
                     java -jar target/demo-0.0.1-SNAPSHOT.jar &
                     echo "Application Spring Boot démarrée sur le serveur Jenkins"
