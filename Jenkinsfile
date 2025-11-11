@@ -8,6 +8,8 @@ pipeline {
 
     environment {
         SONAR_TOKEN = credentials('sonar-token') // Token SonarQube
+        // Configure ton email ici
+        RECIPIENTS = 'ton.email@example.com'
     }
 
     stages {
@@ -67,9 +69,8 @@ pipeline {
 
         stage('Deploy') {
             steps {
-                echo 'Déploiement de l’application Spring Boot...'
+                echo '🚀 Déploiement de l’application Spring Boot...'
                 sh '''
-                    # Copier le .jar compilé et le lancer
                     java -jar target/demo-0.0.1-SNAPSHOT.jar &
                     echo "Application Spring Boot démarrée sur le serveur Jenkins"
                 '''
@@ -81,8 +82,19 @@ pipeline {
         always {
             echo 'Pipeline terminé !'
         }
+        success {
+            emailext(
+                to: "${RECIPIENTS}",
+                subject: "✅ Pipeline réussi : ${currentBuild.fullDisplayName}",
+                body: "La pipeline Jenkins pour le projet ${env.JOB_NAME} a réussi.\nConsultez les logs ici : ${env.BUILD_URL}"
+            )
+        }
         failure {
-            echo 'Attention : vulnérabilités détectées !'
+            emailext(
+                to: "${RECIPIENTS}",
+                subject: "❌ Pipeline échouée : ${currentBuild.fullDisplayName}",
+                body: "Attention : la pipeline Jenkins pour le projet ${env.JOB_NAME} a échoué.\nConsultez les logs ici : ${env.BUILD_URL}"
+            )
         }
     }
 }
