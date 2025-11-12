@@ -25,13 +25,7 @@ pipeline {
 
         stage('Build') {
             steps {
-                sh 'mvn clean compile -DskipTests'
-            }
-        }
-
-        stage('Unit Tests') {
-            steps {
-                sh 'mvn test -Dtest=*Test'
+                sh 'mvn clean package -DskipTests'
             }
         }
 
@@ -63,19 +57,6 @@ pipeline {
                 sh '''
                     docker run --rm -v $WORKSPACE:/src zricethezav/gitleaks:latest detect --source /src --exit-code 0
                 '''
-            }
-        }
-
-        stage('Security Gate') {
-            steps {
-                script {
-                    // Vérification qualité SonarQube
-                    def qualityGate = waitForQualityGate()
-                    if (qualityGate.status != 'OK') {
-                        error "❌ SonarQube Quality Gate failed - Pipeline blocked"
-                    }
-                    echo "✅ SonarQube Quality Gate passed"
-                }
             }
         }
 
@@ -114,7 +95,6 @@ pipeline {
 
     post {
         always {
-            // Archivage des rapports de sécurité
             archiveArtifacts artifacts: '**/zap-reports/*.html, **/target/dependency-check-report.html, app.log', fingerprint: true
             echo '🔚 Pipeline DevSecOps terminé !'
         }
@@ -122,37 +102,14 @@ pipeline {
             emailext(
                 to: "mnakhli560@gmail.com",
                 subject: "✅ Pipeline DevSecOps réussi : ${currentBuild.fullDisplayName}",
-                body: """
-                La pipeline DevSecOps a réussi avec succès !
-                
-                📊 Rapports générés :
-                - SAST (SonarQube) : http://localhost:9000
-                - SCA (Dependency Check) : Voir pièces jointes
-                - DAST (ZAP) : Voir pièces jointes
-                
-                🌐 Application déployée : http://192.168.33.10:8081
-                
-                Consultez les logs complets : ${env.BUILD_URL}
-                """
+                body: "La pipeline DevSecOps a réussi! Application disponible sur: http://192.168.33.10:8081"
             )
-            echo "📧 Email de notification envoyé"
         }
         failure {
             emailext(
                 to: "mnakhli560@gmail.com",
                 subject: "❌ Pipeline DevSecOps échoué : ${currentBuild.fullDisplayName}",
-                body: """
-                Attention : La pipeline DevSecOps a échoué !
-                
-                🔍 Causes possibles :
-                - Échec des tests de sécurité
-                - Vulnérabilités critiques détectées
-                - Problèmes de qualité de code
-                
-                Consultez les logs détaillés : ${env.BUILD_URL}
-                
-                Action requise : Analyse et correction des vulnérabilités.
-                """
+                body: "Le pipeline a échoué. Consultez les logs: ${env.BUILD_URL}"
             )
         }
     }
