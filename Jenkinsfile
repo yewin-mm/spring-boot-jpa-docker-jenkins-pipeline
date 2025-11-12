@@ -7,7 +7,7 @@ pipeline {
     }
 
     environment {
-        SONAR_TOKEN = credentials('sonar-token')
+        SONAR_TOKEN = credentials('sonar-token') // Token SonarQube
     }
 
     stages {
@@ -19,7 +19,7 @@ pipeline {
 
         stage('Checkout') {
             steps {
-                git branch: 'patch-1', url: 'https://github.com/MonomNakhli/spring-boot-jpa-docker-jenkins-pipeline.git'
+                git branch: 'main', url: 'https://github.com/oktadev/spring-boot-docker-example.git'
             }
         }
 
@@ -75,24 +75,24 @@ pipeline {
             }
         }
     }
-
-    post {
-        always {
-            echo 'Pipeline terminé !'
-        }
-        success {
-            emailext(
-                to: "mnakhli560@gmail.com",
-                subject: "✅ Pipeline réussi : ${currentBuild.fullDisplayName}",
-                body: "La pipeline Jenkins pour le projet ${env.JOB_NAME} a réussi.\nConsultez les logs ici : ${env.BUILD_URL}"
-            )
-        }
-        failure {
-            emailext(
-                to: "mnakhli560@gmail.com",
-                subject: "❌ Pipeline échouée : ${currentBuild.fullDisplayName}",
-                body: "Attention : la pipeline Jenkins pour le projet ${env.JOB_NAME} a échoué.\nConsultez les logs ici : ${env.BUILD_URL}"
-            )
-        }
+post {
+    always {
+        echo 'Pipeline terminé !'
     }
+    success {
+        emailext(
+            to: "mnakhli560@gmail.com",
+            subject: "✅ Pipeline réussi : ${currentBuild.fullDisplayName}",
+            body: "La pipeline Jenkins pour le projet ${env.JOB_NAME} a réussi.\nConsultez les logs ici : ${env.BUILD_URL}"
+        )
+    }
+    failure {
+        emailext(
+            to: "mnakhli560@gmail.com",
+            subject: "❌ Pipeline échouée : ${currentBuild.fullDisplayName}",
+            body: "Attention : la pipeline Jenkins pour le projet ${env.JOB_NAME} a échoué.\nConsultez les logs ici : ${env.BUILD_URL}"
+        )
+    }
+}
+
 }
